@@ -5,7 +5,7 @@ export const hasLocale = (v: string): v is Locale => (locales as readonly string
 export const dirOf = (l: Locale) => (l === "ar" ? "rtl" : "ltr");
 
 const en = {
-  siteTitle: "Mallzo — Handpicked finds, best prices",
+  siteTitle: "আলিফ এওয়ার্ড মিডিয়া (mallzo.shop)",
   siteDescription:
     "Discover handpicked fashion and lifestyle products from top stores. Browse every color and style, then shop at the best price.",
   language: "العربية",
@@ -164,7 +164,7 @@ const en = {
 export type Dict = typeof en;
 
 const ar: Dict = {
-  siteTitle: "مولزو — منتجات مختارة بأفضل الأسعار",
+  siteTitle: "আলিফ এওয়ার্ড মিডিয়া (mallzo.shop)",
   siteDescription:
     "اكتشف منتجات الأزياء ونمط الحياة المختارة بعناية من أفضل المتاجر. تصفح كل الألوان والتصاميم ثم اشترِ بأفضل سعر.",
   language: "English",

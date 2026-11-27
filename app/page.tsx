@@ -17,14 +17,18 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   // Search-result pages are thin/duplicate content: keep them out of the index.
-  return pageMeta({
-    title: q ? t.searchResults(q) : t.siteTitle,
-    description: t.siteDescription,
-    path: "/",
-    lang,
-    noindex: !!q,
-    absoluteTitle: !q,
-  });
+  return {
+    ...pageMeta({
+      title: q ? t.searchResults(q) : t.siteTitle,
+      description: t.siteDescription,
+      path: "/",
+      lang,
+      noindex: !!q,
+      absoluteTitle: !q,
+    }),
+    // Meta (Facebook) domain verification, home page only.
+    other: { "facebook-domain-verification": "umizh95mao4xm3k0d6cw6mumxgydtr" },
+  };
 }
 
 // Landing page: one horizontally scrolling row per category. A search (?q=) shows a flat grid instead.

@@ -1,10 +1,10 @@
-import { dict, type Locale } from "@/lib/i18n";
+import { dict, localePath, type Locale } from "@/lib/i18n";
 
 // Plain GET form (no JS needed): submits to /?q=…
 export default function SearchForm({ lang, defaultValue = "", withButton = false }: { lang: Locale; defaultValue?: string; withButton?: boolean }) {
   const t = dict[lang];
   return (
-    <form action="/" method="get" role="search" className="relative flex w-full items-center">
+    <form action={localePath(lang)} method="get" role="search" className="relative flex w-full items-center">
       <svg className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
         <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
       </svg>

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import SearchForm from "./SearchForm";
-import { dict, type Locale } from "@/lib/i18n";
+import { dict, localePath, type Locale } from "@/lib/i18n";
 import { MENU } from "@/lib/taxonomy";
 
 export type HeroProduct = { slug: string; title: string; image: string };
@@ -39,7 +39,7 @@ export default function BrandHero({ lang, products }: { lang: Locale; products: 
               {MENU.map((c) => (
                 <Link
                   key={c.slug}
-                  href={`/${c.slug}`}
+                  href={localePath(lang, `/${c.slug}`)}
                   className="rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-black/5 transition hover:bg-brand hover:text-white"
                 >
                   {t.categories[c.slug]}
@@ -53,7 +53,7 @@ export default function BrandHero({ lang, products }: { lang: Locale; products: 
               {collage.map((p, i) => (
                 <Link
                   key={p.slug}
-                  href={`/products/${p.slug}`}
+                  href={localePath(lang, `/products/${p.slug}`)}
                   aria-label={p.title}
                   className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-black/5 transition duration-300 hover:z-10 hover:rotate-0 hover:scale-105 lg:rounded-3xl ${tilt[i]} ${i % 2 === 1 ? "lg:translate-y-6" : ""}`}
                 >

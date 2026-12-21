@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { Locale } from "./i18n";
+import { localePath, type Locale } from "./i18n";
 import { abs, SITE_NAME } from "./site";
 import type { ProductDetail } from "./api";
 
@@ -21,16 +21,21 @@ export function pageMeta(o: {
   absoluteTitle?: boolean;
 }): Metadata {
   const image = o.image ?? abs("/opengraph-image");
+  // o.path is the English path; each language is its own canonical and points at the other.
+  const path = localePath(o.lang, o.path);
   const title = o.absoluteTitle ? { absolute: o.title } : o.title;
   return {
     title,
     description: snippet(o.description),
-    alternates: { canonical: o.path },
+    alternates: {
+      canonical: path,
+      languages: { en: o.path, ar: localePath("ar", o.path), "x-default": o.path },
+    },
     ...(o.noindex && { robots: { index: false, follow: true } }),
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
-      url: abs(o.path),
+      url: abs(path),
       title: o.title,
       description: snippet(o.description),
       locale: o.lang === "ar" ? "ar_AR" : "en_US",
@@ -39,6 +44,11 @@ export function pageMeta(o: {
     twitter: { card: "summary_large_image", title: o.title, description: snippet(o.description), images: [image] },
   };
 }
+
+export const faqLd = (items: { q: string; a: string }[]): Json => ({
+  "@type": "FAQPage",
+  mainEntity: items.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
+});
 
 // ───────── JSON-LD (schema.org) ─────────
 type Json = Record<string, unknown>;
@@ -54,6 +64,14 @@ export const organizationLd = (): Json => ({
   name: SITE_NAME,
   url: abs("/"),
   logo: abs("/icon.png"),
+  legalName: "আলিফ এওয়ার্ড মিডিয়া",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "৮এ-৮বি, নীলক্ষেত, গাউছুল আজম সুপার মার্কেট",
+    addressLocality: "ঢাকা",
+    postalCode: "১২০৫",
+    addressCountry: "BD",
+  },
 });
 
 export const websiteLd = (): Json => ({
@@ -100,6 +118,8 @@ export function productLd(p: ProductDetail, path: string): Json {
     sku: p.asin,
     url: abs(path),
     ...(images.length && { image: images }),
+    ...(p.category_path && { category: p.category_path }),
+    ...(p.variants.some((v) => v.color) && { color: [...new Set(p.variants.map((v) => v.color).filter(Boolean))].join(", ") }),
     ...(p.brand && { brand: { "@type": "Brand", name: p.brand } }),
     ...(offers && { offers }),
   };

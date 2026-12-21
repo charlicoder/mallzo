@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { dict, type Locale } from "@/lib/i18n";
+import { dict, localePath, type Locale } from "@/lib/i18n";
 
 export type Slide = { slug: string; title: string; image: string };
 
@@ -47,7 +47,7 @@ export default function HeroSlider({ lang, category, slides }: { lang: Locale; c
       {slides.map((s, k) => (
         <Link
           key={s.slug}
-          href={`/products/${s.slug}`}
+          href={localePath(lang, `/products/${s.slug}`)}
           aria-hidden={k !== i}
           tabIndex={k === i ? 0 : -1}
           className={`absolute inset-0 flex items-center gap-4 p-5 transition-opacity duration-700 sm:gap-10 sm:p-8 lg:px-14 ${

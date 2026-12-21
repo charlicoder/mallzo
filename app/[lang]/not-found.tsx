@@ -11,7 +11,10 @@ export default function NotFound() {
       <h2 dir="rtl" lang="ar" className="mt-6 text-xl font-extrabold">{dict.ar.notFoundTitle}</h2>
       <p dir="rtl" lang="ar" className="mt-1 text-slate-500">{dict.ar.notFoundText}</p>
       <Link href="/" className="mt-6 inline-block rounded-full bg-brand px-6 py-3 text-sm font-bold text-white">
-        {dict.en.keepShopping} · {dict.ar.keepShopping}
+        {dict.en.keepShopping}
+      </Link>
+      <Link href="/ar" lang="ar" className="ms-3 mt-6 inline-block rounded-full bg-brand px-6 py-3 text-sm font-bold text-white">
+        {dict.ar.keepShopping}
       </Link>
     </div>
   );

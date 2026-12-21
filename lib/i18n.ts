@@ -2,10 +2,16 @@ export const locales = ["en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 export const hasLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
+export const asLocale = (v: string): Locale => (hasLocale(v) ? v : defaultLocale);
+// English lives at the plain path, Arabic under /ar. Use this for every internal link.
+export const localePath = (lang: Locale, path = "/") =>
+  lang === "ar" ? `/ar${path === "/" ? "" : path.startsWith("/?") ? path.slice(1) : path}` : path;
+/** The path without its language prefix. */
+export const barePath = (path: string) => path.replace(/^\/(en|ar)(?=\/|$)/, "") || "/";
 export const dirOf = (l: Locale) => (l === "ar" ? "rtl" : "ltr");
 
 const en = {
-  siteTitle: "আলিফ এওয়ার্ড মিডিয়া (mallzo.shop)",
+  siteTitle: "Mallzo: Women's Fashion, Shoes, Handbags & Beauty | আলিফ এওয়ার্ড মিডিয়া",
   siteDescription:
     "Discover handpicked fashion and lifestyle products from top stores. Browse every color and style, then shop at the best price.",
   language: "العربية",
@@ -62,6 +68,37 @@ const en = {
     "health-care": "Look after yourself, inside and out",
     "home-living": "Make every room feel like yours",
   } as Record<string, string>,
+  seoTitles: {
+    apparel: "Women's Sweaters, Cardigans & Clothing",
+    footwear: "Women's Shoes: Boots, Heels, Flats & Sandals",
+    handbags: "Women's Handbags: Totes, Crossbody & Luxury Bags",
+    "beauty-skincare": "Beauty & Skincare Products",
+    "health-care": "Health & Wellness Products",
+    "home-living": "Home & Living Products",
+  } as Record<string, string>,
+  intros: {
+    apparel: "Browse women's sweaters, cardigans, pullovers, tops and blazers picked by Mallzo. Compare colors and styles, then buy from the retailer.",
+    footwear: "Browse women's sneakers, boots, heels, pumps, flats and sandals picked by Mallzo. Compare colors and styles, then buy from the retailer.",
+    handbags: "Browse tote, shoulder, crossbody, travel and luxury handbags, backpacks and wallets picked by Mallzo. Compare colors, then buy from the retailer.",
+    "beauty-skincare": "Browse skincare and beauty products picked by Mallzo. See photos and details here, then buy from the retailer.",
+    "health-care": "Browse wellness, personal care and supplement products picked by Mallzo. See photos and details here, then buy from the retailer.",
+    "home-living": "Browse kitchen, bedding, bath and home products picked by Mallzo. See photos and details here, then buy from the retailer.",
+  } as Record<string, string>,
+  faqTitle: "Frequently asked questions",
+  faq: [
+    { q: "What is Mallzo?", a: "Mallzo (mallzo.shop) is a product discovery site. It collects picks in women's apparel, footwear, handbags, beauty and health care, with photos, colors and sizes where available." },
+    { q: "How do I buy a product I find on Mallzo?", a: "Open the product and press the Buy Now button. You are taken to the retailer, such as Amazon, where you place and pay for your order." },
+    { q: "Does buying through Mallzo cost more?", a: "No. Mallzo may earn an affiliate commission from qualifying purchases, at no extra cost to you." },
+    { q: "Who handles delivery and returns?", a: "The retailer you buy from. Their delivery times, return rules and warranty apply to your order." },
+    { q: "Are the prices and availability up to date?", a: "Prices and availability are set by the retailer and can change. The price shown on the retailer's page at checkout is the one that applies." },
+  ] as { q: string; a: string }[],
+  details: "Product details",
+  brand: "Brand",
+  soldOn: "Sold on",
+  colorOptions: "Colors / styles",
+  moreIn: (c: string) => `More in ${c}`,
+  productDesc: (title: string, brand: string, site: string) => `${title}${brand ? ` by ${brand}` : ""}. See photos and details on Mallzo and buy on ${site}.`,
+  breadcrumbAria: "Breadcrumb",
   menuAria: "Shop by category",
   openMenu: "Open menu",
   closeMenu: "Close menu",
@@ -164,7 +201,7 @@ const en = {
 export type Dict = typeof en;
 
 const ar: Dict = {
-  siteTitle: "আলিফ এওয়ার্ড মিডিয়া (mallzo.shop)",
+  siteTitle: "مولزو: أزياء وأحذية وحقائب نسائية ومنتجات جمال | আলিফ এওয়ার্ড মিডিয়া",
   siteDescription:
     "اكتشف منتجات الأزياء ونمط الحياة المختارة بعناية من أفضل المتاجر. تصفح كل الألوان والتصاميم ثم اشترِ بأفضل سعر.",
   language: "English",
@@ -221,6 +258,37 @@ const ar: Dict = {
     "health-care": "اعتني بنفسك من الداخل والخارج",
     "home-living": "اجعل كل غرفة تشبهك",
   },
+  seoTitles: {
+    apparel: "سترات وكارديجان وملابس نسائية",
+    footwear: "أحذية نسائية: جزمات وكعب عالٍ وأحذية مسطحة وصنادل",
+    handbags: "حقائب نسائية: توت وكروس وحقائب فاخرة",
+    "beauty-skincare": "منتجات الجمال والعناية بالبشرة",
+    "health-care": "منتجات الصحة والعافية",
+    "home-living": "منتجات المنزل والمعيشة",
+  },
+  intros: {
+    apparel: "تصفح السترات والكارديجان والبلوفرات والبلوزات والبليزر النسائية المختارة من مولزو. قارن الألوان والتصاميم ثم اشترِ من المتجر.",
+    footwear: "تصفح الأحذية الرياضية والجزمات والكعب العالي والأحذية المسطحة والصنادل النسائية المختارة من مولزو. قارن الألوان والتصاميم ثم اشترِ من المتجر.",
+    handbags: "تصفح حقائب التوت والكتف والكروس والسفر والحقائب الفاخرة وحقائب الظهر والمحافظ المختارة من مولزو. قارن الألوان ثم اشترِ من المتجر.",
+    "beauty-skincare": "تصفح منتجات العناية بالبشرة والجمال المختارة من مولزو. شاهد الصور والتفاصيل هنا ثم اشترِ من المتجر.",
+    "health-care": "تصفح منتجات العافية والعناية الشخصية والمكملات المختارة من مولزو. شاهد الصور والتفاصيل هنا ثم اشترِ من المتجر.",
+    "home-living": "تصفح منتجات المطبخ والمفروشات والحمام والمنزل المختارة من مولزو. شاهد الصور والتفاصيل هنا ثم اشترِ من المتجر.",
+  },
+  faqTitle: "الأسئلة الشائعة",
+  faq: [
+    { q: "ما هو مولزو؟", a: "مولزو (mallzo.shop) موقع لاكتشاف المنتجات. يجمع اختيارات من الملابس والأحذية والحقائب النسائية ومنتجات الجمال والرعاية الصحية، مع الصور والألوان والمقاسات عند توفرها." },
+    { q: "كيف أشتري منتجًا وجدته على مولزو؟", a: "افتح صفحة المنتج واضغط زر الشراء. ستنتقل إلى المتجر، مثل أمازون، حيث تطلب المنتج وتدفع ثمنه." },
+    { q: "هل يكلفني الشراء عبر مولزو أكثر؟", a: "لا. قد يحصل مولزو على عمولة من عمليات الشراء المؤهلة دون أي تكلفة إضافية عليك." },
+    { q: "من المسؤول عن التوصيل والإرجاع؟", a: "المتجر الذي تشتري منه. تنطبق على طلبك مواعيد التوصيل وسياسة الإرجاع والضمان الخاصة به." },
+    { q: "هل الأسعار والتوفر محدثة؟", a: "يحدد المتجر الأسعار والتوفر وقد تتغير. السعر المعروض في صفحة المتجر عند الدفع هو المعتمد." },
+  ],
+  details: "تفاصيل المنتج",
+  brand: "العلامة التجارية",
+  soldOn: "يباع على",
+  colorOptions: "الألوان / الأنماط",
+  moreIn: (c) => `المزيد من ${c}`,
+  productDesc: (title, brand, site) => `${title}${brand ? ` من ${brand}` : ""}. شاهد الصور والتفاصيل على مولزو واشترِ من ${site}.`,
+  breadcrumbAria: "مسار التنقل",
   menuAria: "تسوق حسب القسم",
   openMenu: "فتح القائمة",
   closeMenu: "إغلاق القائمة",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { dict, type Locale } from "@/lib/i18n";
+import { barePath, dict, localePath, type Locale } from "@/lib/i18n";
 import { MENU } from "@/lib/taxonomy";
 
 const pill = (on: boolean) =>
@@ -11,12 +11,13 @@ const pill = (on: boolean) =>
   }`;
 
 export default function NavMenu({ lang }: { lang: Locale }) {
-  const pathname = usePathname();
+  // The server sees the rewritten /en/… path and the browser the public one, so compare without the prefix.
+  const pathname = barePath(usePathname());
   const t = dict[lang];
   return (
     <nav aria-label={t.menuAria} className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0 [&>*:first-child]:ms-auto [&>*:last-child]:me-auto">
       {MENU.map((c) => (
-        <Link key={c.slug} href={`/${c.slug}`} aria-current={pathname === `/${c.slug}` ? "page" : undefined} className={pill(pathname === `/${c.slug}`)}>
+        <Link key={c.slug} href={localePath(lang, `/${c.slug}`)} aria-current={pathname === `/${c.slug}` ? "page" : undefined} className={pill(pathname === `/${c.slug}`)}>
           {t.categories[c.slug]}
         </Link>
       ))}

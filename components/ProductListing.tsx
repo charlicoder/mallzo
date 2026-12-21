@@ -31,7 +31,7 @@ export default function ProductListing({ lang, data, page, hrefFor, emptyHref, e
         ) : (
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-12 xl:grid-cols-4">
             {data.results.map((p, i) => (
-              <ProductCard key={p.slug} product={localizeCard(p, lang)} index={i} />
+              <ProductCard lang={lang} key={p.slug} product={localizeCard(p, lang)} index={i} />
             ))}
           </div>
         )}

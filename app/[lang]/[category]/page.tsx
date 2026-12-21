@@ -3,37 +3,43 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BarSkeleton, GridSkeleton, HeroSkeleton } from "@/components/Skeletons";
 import { getCategoryStats, getHero, getProducts } from "@/lib/api";
-import { dict } from "@/lib/i18n";
-import { getLocale } from "@/lib/locale";
+import { asLocale, dict } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { findCategory } from "@/lib/taxonomy";
 import { CategoryBar, CategoryHero, CategoryList } from "./sections";
 
-export async function generateMetadata({ params, searchParams }: PageProps<"/[category]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/[category]">): Promise<Metadata> {
   const { category } = await params;
   const menu = findCategory(category);
   if (!menu) return {};
-  const lang = await getLocale();
+  const lang = asLocale((await params).lang);
   const t = dict[lang];
   const sp = await searchParams;
   const sub = typeof sp.sub === "string" && menu.subs.some((s) => s.slug === sp.sub) ? sp.sub : "";
   const q = typeof sp.q === "string" && sp.q.trim() !== "";
-  const name = sub ? `${t.subs[sub]} — ${t.categories[category]}` : t.categories[category];
+  const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : 1) || 1);
+  const name = sub ? `${t.subs[sub]} — ${t.categories[category]}` : t.seoTitles[category];
+  // Empty sub-categories are thin pages: keep them out of the index until they have products.
+  const stats = sub ? await getCategoryStats().catch(() => null) : null;
+  const emptySub = !!stats && !stats[category]?.subs[sub];
+  // Each page of results is its own canonical URL, so products beyond page 1 can be discovered.
+  const qs = new URLSearchParams({ ...(sub && { sub }), ...(page > 1 && { page: String(page) }) });
   return pageMeta({
-    title: name,
-    description: `${t.taglines[category]}. ${sub ? t.subs[sub] + " · " : ""}${t.siteDescription}`,
-    path: sub ? `/${category}?sub=${sub}` : `/${category}`,
+    title: page > 1 ? `${name} — ${t.page(page)}` : name,
+    description: sub ? `${t.subs[sub]}. ${t.intros[category]}` : t.intros[category],
+    path: qs.size ? `/${category}?${qs}` : `/${category}`,
     lang,
-    noindex: q,
+    noindex: q || emptySub,
   });
 }
 
-export default async function CategoryPage({ params, searchParams }: PageProps<"/[category]">) {
+export default async function CategoryPage({ params, searchParams }: PageProps<"/[lang]/[category]">) {
   const { category } = await params;
   const menu = findCategory(category);
   if (!menu) notFound();
 
-  const lang = await getLocale();
+  const lang = asLocale((await params).lang);
+  const t = dict[lang];
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const sub = typeof sp.sub === "string" && menu.subs.some((s) => s.slug === sp.sub) ? sp.sub : "";
@@ -46,6 +52,12 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+      <header className="mb-5">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          {sub ? `${t.subs[sub]} — ${t.categories[category]}` : t.seoTitles[category]}
+        </h1>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">{t.intros[category]}</p>
+      </header>
       <Suspense fallback={<HeroSkeleton />}>
         <CategoryHero lang={lang} category={category} heroP={heroP} />
       </Suspense>

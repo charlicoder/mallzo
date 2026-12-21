@@ -211,6 +211,26 @@ export default function ProductView({ product, lang, shareUrl }: { product: Prod
           </section>
         )}
 
+        <section className="mt-8">
+          <h2 className="text-sm font-bold">{t.details}</h2>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
+            {[
+              [t.brand, product.brand],
+              [t.colorOptions, [...new Set(variants.map((v) => v.color || v.style).filter(Boolean))].join(", ")],
+              [t.sizes, product.sizes.join(", ")],
+              [t.soldOn, product.affiliate_site],
+              ["ASIN", product.asin],
+            ]
+              .filter(([, value]) => value)
+              .map(([name, value]) => (
+                <div key={name} className="contents">
+                  <dt className="text-slate-500">{name}</dt>
+                  <dd className="text-slate-800">{value}</dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+
         {product.tags.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-2">
             {product.tags.map((t) => (

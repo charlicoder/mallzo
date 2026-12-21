@@ -4,7 +4,7 @@ import ProductCard from "@/components/ProductCard";
 import ProductListing from "@/components/ProductListing";
 import ScrollRow from "@/components/ScrollRow";
 import { localizeCard, type ProductCardData, type ProductList } from "@/lib/api";
-import { dict, type Locale } from "@/lib/i18n";
+import { dict, localePath, type Locale } from "@/lib/i18n";
 
 const ROW_SIZE = 12;
 
@@ -26,21 +26,21 @@ export async function CategoryRow({
   const t = dict[lang];
   const data = await dataP;
   if (data === undefined) {
-    return index === 0 ? <ProductListing lang={lang} data={undefined} page={1} hrefFor={() => "/"} emptyHref="/" /> : null;
+    return index === 0 ? <ProductListing lang={lang} data={undefined} page={1} hrefFor={() => localePath(lang)} emptyHref={localePath(lang)} /> : null;
   }
   if (!data || data.results.length === 0) return null;
   return (
     <div>
       <div className="mb-4 flex items-end justify-between gap-4 border-b border-slate-200 pb-3 sm:mb-5">
         <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{t.categories[slug]}</h2>
-        <Link href={`/${slug}`} className="whitespace-nowrap text-sm font-semibold text-brand hover:underline">
+        <Link href={localePath(lang, `/${slug}`)} className="whitespace-nowrap text-sm font-semibold text-brand hover:underline">
           {t.viewAll} <span className="inline-block rtl:rotate-180">→</span>
         </Link>
       </div>
       <ScrollRow lang={lang}>
         {data.results.slice(0, ROW_SIZE).map((p, i) => (
           <div key={p.slug} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[23.5%]">
-            <ProductCard product={localizeCard(p, lang)} index={index === 0 ? i : index === 1 && i < 4 ? 4 + i : 99} />
+            <ProductCard lang={lang} product={localizeCard(p, lang)} index={index === 0 ? i : index === 1 && i < 4 ? 4 + i : 99} />
           </div>
         ))}
       </ScrollRow>
@@ -54,8 +54,8 @@ export async function SearchResults({ lang, q, page, dataP }: { lang: Locale; q:
       lang={lang}
       data={await dataP}
       page={page}
-      hrefFor={(p) => `/?${new URLSearchParams({ q, page: String(p) })}`}
-      emptyHref="/"
+      hrefFor={(p) => localePath(lang, `/?${new URLSearchParams({ q, page: String(p) })}`)}
+      emptyHref={localePath(lang)}
     />
   );
 }

@@ -5,14 +5,13 @@ import JsonLd from "@/components/JsonLd";
 import SearchForm from "@/components/SearchForm";
 import { GridSkeleton, RowSkeleton } from "@/components/Skeletons";
 import { getProducts } from "@/lib/api";
-import { dict } from "@/lib/i18n";
-import { getLocale } from "@/lib/locale";
-import { organizationLd, pageMeta, websiteLd } from "@/lib/seo";
+import { asLocale, dict } from "@/lib/i18n";
+import { faqLd, pageMeta } from "@/lib/seo";
 import { MENU } from "@/lib/taxonomy";
 import { CategoryRow, HomeHero, SearchResults } from "./home-sections";
 
-export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
-  const lang = await getLocale();
+export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]">): Promise<Metadata> {
+  const lang = asLocale((await params).lang);
   const t = dict[lang];
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
@@ -33,8 +32,8 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
 
 // Landing page: one horizontally scrolling row per category. A search (?q=) shows a flat grid instead.
 // Every section streams in on its own, so the page shell is visible before any API call finishes.
-export default async function Home({ searchParams }: PageProps<"/">) {
-  const lang = await getLocale();
+export default async function Home({ params, searchParams }: PageProps<"/[lang]">) {
+  const lang = asLocale((await params).lang);
   const t = dict[lang];
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
@@ -57,7 +56,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
-      <JsonLd data={[organizationLd(), websiteLd()]} />
+      <JsonLd data={faqLd(t.faq)} />
       <Suspense fallback={<BrandHero lang={lang} products={[]} />}>
         <HomeHero lang={lang} rows={rows} />
       </Suspense>
@@ -68,6 +67,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <CategoryRow lang={lang} slug={r.slug} index={i} dataP={r.dataP} />
           </Suspense>
         ))}
+      </div>
+      <div className="mx-auto max-w-3xl pt-14 sm:pt-20">
+        <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{t.faqTitle}</h2>
+        <div className="mt-5 space-y-3">
+          {t.faq.map((x) => (
+            <details key={x.q} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+              <summary className="cursor-pointer font-bold text-slate-900">{x.q}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{x.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -1,15 +1,20 @@
 import Script from "next/script";
-import PixelRouteTracker from "./PixelRouteTracker";
+import { Suspense } from "react";
+import PixelTracker from "./PixelTracker";
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-MJ756M56";
-const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "4692433594412694";
+// Every event goes to all of these. Override with a comma-separated NEXT_PUBLIC_META_PIXEL_ID ("" turns the pixel off).
+const PIXEL_IDS = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "815554136708950,4692433594412694")
+  .split(",")
+  .map((id) => id.trim())
+  .filter(Boolean);
 
 // Google Tag Manager + Meta (Facebook) Pixel. Production only, so local/dev traffic doesn't pollute the analytics.
 export default function Analytics() {
   if (process.env.NODE_ENV !== "production") return null;
   return (
     <>
-      {PIXEL_ID && (
+      {PIXEL_IDS.length > 0 && (
         <>
           <Script id="meta-pixel" strategy="afterInteractive">{`
             !function(f,b,e,v,n,t,s)
@@ -20,10 +25,14 @@ export default function Analytics() {
             t.src=v;s=b.getElementsByTagName(e)[0];
             s.parentNode.insertBefore(t,s)}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${PIXEL_ID}');
+            fbq.disablePushState = true; // PixelTracker reports route changes, so don't count them twice
+            ${PIXEL_IDS.map((id) => `fbq('init', '${id}');`).join(" ")}
             fbq('track', 'PageView');
           `}</Script>
-          <PixelRouteTracker />
+          {/* useSearchParams needs a Suspense boundary */}
+          <Suspense fallback={null}>
+            <PixelTracker />
+          </Suspense>
         </>
       )}
       {GTM_ID && (
@@ -52,12 +61,12 @@ export function AnalyticsNoScript() {
           <iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} />
         </noscript>
       )}
-      {PIXEL_ID && (
-        <noscript>
+      {PIXEL_IDS.map((id) => (
+        <noscript key={id}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img height="1" width="1" style={{ display: "none" }} alt="" src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`} />
+          <img height="1" width="1" style={{ display: "none" }} alt="" src={`https://www.facebook.com/tr?id=${id}&ev=PageView&noscript=1`} />
         </noscript>
-      )}
+      ))}
     </>
   );
 }

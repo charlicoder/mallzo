@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/api";
-import { dict, type Locale } from "@/lib/i18n";
+import { dict, localePath, type Locale } from "@/lib/i18n";
 
 type Tab = { slug: string; label: string; icon?: string };
 
 // Pill tabs + search. On the home page the tabs are categories (?category=); on a category page
 // they are its sub-categories (?sub=) and `basePath` is that page.
 export default function FilterBar({
-  lang, category, q, count, tabs: customTabs, param = "category", basePath = "/", hideTabs = false, hideSearch = false,
+  lang, category, q, count, tabs: customTabs, param = "category", basePath = localePath(lang), hideTabs = false, hideSearch = false,
 }: {
   lang: Locale; category: string; q: string; count?: number; tabs?: Tab[]; param?: string; basePath?: string; hideTabs?: boolean; hideSearch?: boolean;
 }) {
